@@ -1,0 +1,39 @@
+extends layout
+
+block content
+  div(class="container mx-auto px-4 py-6")
+    each s in sections
+      if s.items.length
+        if s.key === 'slider'
+          section(class="relative mb-8")
+            div#slider(class="flex overflow-x-auto snap-x snap-mandatory rounded-xl")
+              each a in s.items
+                a(href=`/anime/${a.slug}` class="relative shrink-0 w-full snap-start h-64 md:h-96 bg-gray-900")
+                  img(src=a.poster alt="" class="absolute inset-0 w-full h-full object-cover opacity-50")
+                  div(class="absolute bottom-0 p-6 text-white max-w-2xl")
+                    h2(class="text-2xl md:text-4xl font-bold")= a.title
+                    p(class="line-clamp-2 mt-2")= a.synopsis
+            button(type="button" data-step="-1" aria-label="Sebelumnya" class="absolute left-2 top-1/2 bg-black/60 text-white rounded-full w-9 h-9") ‹
+            button(type="button" data-step="1" aria-label="Berikutnya" class="absolute right-2 top-1/2 bg-black/60 text-white rounded-full w-9 h-9") ›
+        else
+          section(class="mb-8")
+            h2(class="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100")= s.title
+            div(class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4")
+              each a in s.items
+                a(href=`/anime/${a.slug}`)
+                  img(src=a.poster alt=a.title class="w-full h-64 object-cover rounded-xl")
+                  h3(class="mt-2 text-sm font-semibold line-clamp-2 text-gray-900 dark:text-gray-100")= a.title
+    if !sections.some(s => s.items.length)
+      p(class="text-center py-16 text-gray-500") Belum ada anime untuk ditampilkan.
+  script.
+    (() => {
+      const el = document.getElementById('slider');
+      if (!el) return;
+      const go = step => {
+        const n = el.children.length;
+        const i = (Math.round(el.scrollLeft / el.clientWidth) + step + n) % n;
+        el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+      };
+      document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => go(Number(b.dataset.step)));
+      setInterval(() => go(1), 6000);
+    })();

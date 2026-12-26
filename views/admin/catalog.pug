@@ -1,0 +1,33 @@
+extends layout
+
+block content
+  - const box = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
+  if req.query.error === 'slider_full'
+    p(class="mb-4 text-red-700") Slider sudah berisi 5 anime. Keluarkan salah satu dulu.
+  form(method="POST" action="/admin/anime" class="bg-white rounded-lg shadow-sm p-6 mb-6 grid gap-4 md:grid-cols-2")
+    each f in [['slug','Slug (huruf kecil, angka, strip)'],['title','Judul'],['poster','URL poster'],['genres','Genre (pisahkan koma)'],['rating','Rating'],['release_year','Tahun rilis']]
+      label(class="text-sm")= f[1]
+        input(class=box name=f[0] value=item[f[0]] required=(f[0]==='slug' || f[0]==='title') readonly=(f[0]==='slug' && !!item.slug))
+    label(class="text-sm") Status
+      select(class=box name="status")
+        each o in ['Ongoing','Complete']
+          option(selected=item.status===o)= o
+    label(class="md:col-span-2 text-sm") Sinopsis
+      textarea(class=box name="synopsis" rows="4")= item.synopsis
+    label(class="text-sm")
+      input(type="checkbox" name="in_slider" checked=!!item.in_slider class="mr-2")
+      | Tampilkan di slider beranda (maks. 5)
+    button(class="bg-primary-600 text-white rounded-lg px-4 py-2 text-sm") Simpan anime
+  div(class="bg-white rounded-lg shadow-sm p-6 overflow-x-auto")
+    form(method="GET" class="flex gap-2 mb-4")
+      input(class=box name="q" value=s placeholder="Cari di katalog")
+      button(class="border rounded-lg px-4 text-sm") Cari
+    each a in items
+      div(class="flex flex-wrap items-center gap-4 border-b py-2 text-sm")
+        span(class="flex-1") #{a.title} (#{a.status})#{a.in_slider ? ', di slider' : ''}
+        a(href=`/admin/anime/${a.slug}/episodes` class="text-primary-600") Episode
+        a(href=`/admin/anime?edit=${a.slug}` class="text-primary-600") Edit
+        form(method="POST" action=`/admin/anime/${a.slug}/delete` onsubmit="return confirm('Hapus anime beserta episodenya?')")
+          button(class="text-red-600") Hapus
+    else
+      p Belum ada anime.

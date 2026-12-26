@@ -1,0 +1,30 @@
+extends layout
+
+block content
+  div(class="container mx-auto px-4 py-6 text-gray-900 dark:text-gray-100")
+    if episode
+      h1(class="text-2xl font-bold mb-4") #{anime.title} Episode #{episode.number}
+      video#video(controls playsinline preload="metadata" class="w-full aspect-video bg-black rounded-xl" src=sources[sources.length - 1].url)
+      div(class="flex gap-2 my-4")
+        each s in sources
+          button(type="button" data-src=s.url class="border rounded-lg px-3 py-1") #{s.res}p
+      script.
+        document.querySelectorAll('[data-src]').forEach(b => b.onclick = () => {
+          const v = document.getElementById('video');
+          const time = v.currentTime;
+          v.src = b.dataset.src;
+          v.addEventListener('loadedmetadata', () => { v.currentTime = time; v.play(); }, { once: true });
+        });
+    else
+      div(class="flex flex-col md:flex-row gap-6 mb-6")
+        img(src=anime.poster alt=anime.title class="w-48 h-72 object-cover rounded-xl")
+        div
+          h1(class="text-3xl font-bold mb-2")= anime.title
+          p(class="text-sm text-gray-500 mb-2")= [anime.status, anime.release_year, anime.rating, anime.genres].filter(Boolean).join(' | ')
+          p= anime.synopsis
+    h2(class="text-xl font-bold mb-3") Daftar episode
+    div(class="flex flex-wrap gap-2")
+      each e in episodes
+        a(href=`/anime/${anime.slug}/episode/${e.number}` class=`border rounded-lg px-4 py-2 ${episode && episode.number === e.number ? 'bg-primary-600 text-white' : ''}`) Episode #{e.number}
+      else
+        p Belum ada episode.

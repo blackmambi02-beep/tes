@@ -1,0 +1,17 @@
+extends layout
+
+block content
+  form(method="POST" action="/admin/beranda" class="bg-white rounded-lg shadow-sm p-6 space-y-4")
+    p(class="text-sm text-gray-500") Centang bagian yang ditampilkan, lalu atur judul, urutan, dan jumlah anime.
+    each s in sections
+      fieldset(class="flex flex-wrap items-end gap-3 border-b pb-3 text-sm")
+        label(class="w-40")
+          input(type="checkbox" name=`${s.key}_on` checked=s.on class="mr-2")
+          | #{s.key}
+        label Judul
+          input(class="block border rounded px-2 py-1" name=`${s.key}_title` value=s.title)
+        label Urutan
+          input(class="block border rounded px-2 py-1 w-20" type="number" name=`${s.key}_order` value=s.order)
+        label Jumlah
+          input(class="block border rounded px-2 py-1 w-20" type="number" min="1" name=`${s.key}_limit` value=s.limit)
+    button(class="bg-primary-600 text-white rounded-lg px-4 py-2 text-sm") Simpan beranda

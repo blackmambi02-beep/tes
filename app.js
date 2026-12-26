@@ -14,7 +14,8 @@ const animeRoutes = require('./routes/anime');
 const adminRoutes = require('./routes/admin');
 const apiRoutes = require('./routes/api');
 const adminAnimeRoutes = require('./routes/adminAnime');
-const animeOverride = require('./middleware/animeOverride');
+const adminCatalogRoutes = require('./routes/adminCatalog');
+const catalogRoutes = require('./routes/catalog');
 
 const cookieConsent = require('./middleware/cookieConsent');
 const adSlots = require('./middleware/adSlots');
@@ -71,8 +72,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(cookieConsent);
 app.use(adSlots);
 
+app.use('/', catalogRoutes);
 app.use('/', indexRoutes);
-app.use('/anime', animeOverride, animeRoutes);
+app.use('/anime', animeRoutes);
+app.use('/admin', adminCatalogRoutes);
 app.use('/admin', adminAnimeRoutes);
 app.use('/admin', adminRoutes);
 app.use('/api', apiRoutes);

@@ -1,0 +1,21 @@
+extends layout
+
+block content
+  - const box = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
+  form(method="POST" action=`/admin/anime/${anime.slug}/episodes` class="bg-white rounded-lg shadow-sm p-6 mb-6 space-y-3")
+    p(class="text-sm text-gray-500") Isi minimal satu link MP4 langsung. Menyimpan nomor yang sudah ada akan memperbarui linknya.
+    label(class="block text-sm") Nomor episode
+      input(class=box type="number" min="1" name="number" value=item.number required)
+    each r in [360, 480, 720, 1080]
+      label(class="block text-sm") Link MP4 #{r}p
+        input(class=box type="url" name=`v${r}` value=item[`v${r}`])
+    button(class="bg-primary-600 text-white rounded-lg px-4 py-2 text-sm") Simpan episode
+  div(class="bg-white rounded-lg shadow-sm p-6")
+    each e in episodes
+      div(class="flex items-center gap-4 border-b py-2 text-sm")
+        span(class="flex-1") Episode #{e.number}: #{[360,480,720,1080].filter(r => e[`v${r}`]).join('p, ')}p
+        a(href=`?edit=${e.number}` class="text-primary-600") Edit
+        form(method="POST" action=`/admin/anime/${anime.slug}/episodes/${e.number}/delete` onsubmit="return confirm('Hapus episode ini?')")
+          button(class="text-red-600") Hapus
+    else
+      p Belum ada episode.
