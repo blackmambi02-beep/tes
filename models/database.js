@@ -4,7 +4,9 @@ const bcrypt = require('bcrypt');
 
 const dbPath = path.join(__dirname, '..', 'data', 'kitanime.db');
 
-const db = new sqlite3.Database(dbPath, (err) => {
+const db = process.env.TURSO_DATABASE_URL
+  ? require('./turso')(process.env.TURSO_DATABASE_URL, process.env.TURSO_AUTH_TOKEN)
+  : new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error('Error opening database:', err.message);
   } else {
