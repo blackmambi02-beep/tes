@@ -23,7 +23,7 @@ block content
 
           div(class="h-full")
             if episode.quality
-              video(id="player" class="aspect-video w-full h-full" preload="metadata" poster='/images/poster.png' crossorigin="anonymous" playsinline allow="autoplay" data-plyr-config='{"autoplay": false, "muted": true}')
+              video(id="player" class="aspect-video w-full h-full" preload="metadata" poster='/images/poster.png' crossorigin=(episode.fromCatalog ? undefined : "anonymous") playsinline allow="autoplay" data-plyr-config='{"autoplay": false, "muted": true}')
                 if episode.video_sources
                   if Array.isArray(episode.video_sources)
                     each source in episode.video_sources
