@@ -1,0 +1,42 @@
+extends layout
+
+block content
+  - const box = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
+  form(method="POST" action="/admin/anime" class="bg-white rounded-lg shadow-sm p-6 mb-6 grid gap-4 md:grid-cols-2")
+    h2(class="md:col-span-2 font-semibold")= item.slug ? 'Edit data anime' : 'Tambah data anime'
+    p(class="md:col-span-2 text-sm text-gray-500") Isi slug sama seperti di URL /anime/slug. Kolom yang kosong tetap memakai data dari API.
+    each f in [['slug','Slug'],['title','Judul'],['poster','URL poster'],['genres','Genre (pisahkan koma)'],['status','Status'],['rating','Rating'],['release_year','Tahun rilis']]
+      label(class="text-sm text-gray-700")= f[1]
+        input(class=box name=f[0] value=item[f[0]] required=f[0]==='slug' readonly=(f[0]==='slug' && !!item.slug) pattern=f[0]==='slug' ? '[a-z0-9\\-]+' : undefined type=f[0]==='rating'||f[0]==='release_year' ? 'number' : 'text' step=f[0]==='rating' ? '0.01' : undefined)
+    label(class="md:col-span-2 text-sm text-gray-700") Sinopsis
+      textarea(class=box name="synopsis" rows="4")= item.synopsis
+    label(class="text-sm")
+      input(type="checkbox" name="is_hidden" checked=!!item.is_hidden class="mr-2")
+      | Sembunyikan halaman anime ini
+    div(class="text-right")
+      if item.slug
+        a(href="/admin/anime" class="mr-4 text-sm text-gray-600") Batal
+      button(class="bg-primary-600 text-white rounded-lg px-4 py-2 text-sm") Simpan
+
+  div(class="bg-white rounded-lg shadow-sm p-6 overflow-x-auto")
+    form(method="GET" class="flex gap-2 mb-4")
+      input(class=box name="q" value=q placeholder="Cari judul atau slug")
+      button(class="border rounded-lg px-4 text-sm") Cari
+    table(class="w-full text-sm text-left")
+      tr(class="border-b")
+        th(class="py-2") Slug
+        th Judul
+        th Tampil
+        th Aksi
+      each a in items
+        tr(class="border-b")
+          td(class="py-2")= a.slug
+          td= a.title || '(dari API)'
+          td= a.is_hidden ? 'Disembunyikan' : 'Ya'
+          td(class="flex gap-3 py-2")
+            a(href=`/admin/anime?edit=${a.slug}` class="text-primary-600") Edit
+            form(method="POST" action=`/admin/anime/${a.slug}/delete` onsubmit="return confirm('Hapus data ini?')")
+              button(class="text-red-600") Hapus
+      else
+        tr
+          td(colspan="4" class="py-4 text-gray-500") Belum ada data. Tambahkan lewat form di atas.
