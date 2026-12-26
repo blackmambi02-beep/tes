@@ -4,10 +4,17 @@ block content
   - const box = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
   if req.query.error === 'slider_full'
     p(class="mb-4 text-red-700") Slider sudah berisi 5 anime. Keluarkan salah satu dulu.
+  if req.query.error === 'slug_taken'
+    p(class="mb-4 text-red-700") Slug itu sudah dipakai judul lain.
   form(method="POST" action="/admin/anime" class="bg-white rounded-lg shadow-sm p-6 mb-6 grid gap-4 md:grid-cols-2")
-    each f in [['slug','Slug (huruf kecil, angka, strip)'],['title','Judul'],['poster','URL poster'],['genres','Genre (pisahkan koma)'],['rating','Rating'],['release_year','Tahun rilis']]
+    each f in [['slug','Slug (huruf kecil, angka, strip)'],['title','Judul'],['poster','URL poster'],['backdrop','URL backdrop (gambar lebar untuk slider)'],['genres','Genre (pisahkan koma)'],['rating','Rating'],['release_year','Tahun rilis']]
       label(class="text-sm")= f[1]
-        input(class=box name=f[0] value=item[f[0]] required=(f[0]==='slug' || f[0]==='title') readonly=(f[0]==='slug' && !!item.slug))
+        input(class=box name=f[0] value=item[f[0]] required=(f[0]==='slug' || f[0]==='title') type='text')
+    input(type="hidden" name="old_slug" value=item.slug)
+    label(class="text-sm") Jenis
+      select(class=box name="type")
+        each o in ['Anime','Film','Series','Donghua','Lainnya']
+          option(selected=item.type===o)= o
     label(class="text-sm") Status
       select(class=box name="status")
         each o in ['Ongoing','Complete']

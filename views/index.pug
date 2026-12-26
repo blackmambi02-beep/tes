@@ -13,7 +13,7 @@ mixin ongoingGrid(title, link, list)
       div(class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4")
         each anime in list
           div(class="anime-card group relative")
-            a(href=`/anime/${anime.slug}`)
+            a(href=`/nonton/${anime.slug}`)
               div(class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl dark:shadow-gray-900/50 overflow-hidden transform transition-all duration-300 hover:scale-105 border border-gray-100 dark:border-gray-700")
                 div(class="relative overflow-hidden")
                   img(src=anime.poster alt=anime.title class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" onerror="this.onerror=null;this.src='https://placehold.co/400x600?text=No+Image';")
@@ -42,7 +42,7 @@ mixin completeGrid(title, link, list)
       div(class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4")
         each anime in list
           div(class="anime-card group relative")
-            a(href=`/anime/${anime.slug}`)
+            a(href=`/nonton/${anime.slug}`)
               div(class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl dark:shadow-gray-900/50 overflow-hidden transform transition-all duration-300 hover:scale-105 border border-gray-100 dark:border-gray-700")
                 div(class="relative overflow-hidden")
                   img(src=anime.poster alt=anime.title class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" onerror="this.onerror=null;this.src='https://placehold.co/400x600?text=No+Image';")
@@ -65,8 +65,9 @@ block content
         section(class="relative mb-8")
           div#slider(class="flex overflow-x-auto snap-x snap-mandatory rounded-xl")
             each a in sec.items
-              a(href=`/anime/${a.slug}` class="relative shrink-0 w-full snap-start h-64 md:h-96 bg-gradient-to-r from-primary-800 to-primary-900")
-                img(src=a.poster alt="" class="absolute inset-0 w-full h-full object-cover opacity-50")
+              a(href=`/nonton/${a.slug}` class="relative shrink-0 w-full snap-start h-64 md:h-96 bg-gradient-to-r from-primary-800 to-primary-900")
+                if a.backdrop
+                  img(src=a.backdrop alt="" class="absolute inset-0 w-full h-full object-cover opacity-50")
                 div(class="absolute bottom-0 p-6 text-white max-w-2xl")
                   h2(class="text-2xl md:text-4xl font-bold")= a.title
                   p(class="line-clamp-2 mt-2 opacity-90")= a.synopsis
@@ -88,9 +89,9 @@ block content
       div(class="lg:col-span-3")
         each sec in sections
           if sec.key.includes('complete')
-            +completeGrid(sec.title, '/complete', sec.items)
+            +completeGrid(sec.title, sec.link, sec.items)
           else if sec.key !== 'slider'
-            +ongoingGrid(sec.title, '/ongoing', sec.items)
+            +ongoingGrid(sec.title, sec.link, sec.items)
 
         if adSlots && adSlots.contentBottom && adSlots.contentBottom.length > 0
           section(class="mb-8")

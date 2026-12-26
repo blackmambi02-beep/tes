@@ -10,9 +10,7 @@ const request = require('request');
 const createSessionConfig = require('./config/session');
 
 const indexRoutes = require('./routes/index');
-const animeRoutes = require('./routes/anime');
 const adminRoutes = require('./routes/admin');
-const apiRoutes = require('./routes/api');
 const adminAnimeRoutes = require('./routes/adminAnime');
 const adminCatalogRoutes = require('./routes/adminCatalog');
 const catalogRoutes = require('./routes/catalog');
@@ -27,7 +25,7 @@ const PORT = process.env.PORT || 3001;
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
-app.use(compression());
+app.use(compression({ filter: (req, res) => res.locals.compress !== false && compression.filter(req, res) }));
 app.use(cors(
   {
     origin: '*',
@@ -69,16 +67,15 @@ app.use(session(createSessionConfig()));
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use(require('./middleware/site'));
 app.use(cookieConsent);
 app.use(adSlots);
 
 app.use('/', catalogRoutes);
 app.use('/', indexRoutes);
-app.use('/anime', animeRoutes);
 app.use('/admin', adminCatalogRoutes);
 app.use('/admin', adminAnimeRoutes);
 app.use('/admin', adminRoutes);
-app.use('/api', apiRoutes);
 
 app.use((req, res) => {
   res.status(404).render('error', {

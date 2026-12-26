@@ -26,11 +26,14 @@ router.get('/anime', guard, async (req, res) => {
 
 router.post('/anime', guard, async (req, res) => {
   const a = {};
-  for (const k of ['slug', 'title', 'poster', 'synopsis', 'genres', 'status', 'rating', 'release_year']) a[k] = text(req.body[k]);
+  for (const k of ['slug', 'title', 'poster', 'synopsis', 'genres', 'status', 'rating', 'release_year', 'type', 'backdrop']) a[k] = text(req.body[k]);
   a.in_slider = req.body.in_slider ? 1 : 0;
-  if (!/^[a-z0-9-]+$/.test(a.slug) || !a.title || !okUrl(a.poster)) return res.redirect('/admin/anime?error=invalid');
+  if (!/^[a-z0-9-]+$/.test(a.slug) || !a.title || !okUrl(a.poster) || !okUrl(a.backdrop)) return res.redirect('/admin/anime?error=invalid');
   if (a.in_slider && (await catalog.sliderCount(a.slug)).n >= 5) return res.redirect('/admin/anime?error=slider_full');
+  const old = text(req.body.old_slug);
+  if (old !== a.slug && (await catalog.get(a.slug))) return res.redirect('/admin/anime?error=slug_taken');
   await catalog.save(a);
+  if (old && old !== a.slug) await catalog.rename(old, a.slug);
   res.redirect(`/admin/anime/${a.slug}/episodes?success=updated`);
 });
 
@@ -76,5 +79,27 @@ router.post('/beranda', guard, async (req, res) => {
   })));
   res.redirect('/admin/beranda?success=updated');
 });
+
+router.get('/', guard, async (req, res) => {
+  const all = await catalog.all();
+  view(req, res, 'admin/home-dashboard', { title: 'Dashboard', total: all.length, slider: all.filter(a => a.in_slider).length });
+});
+router.all('/api-endpoints', guard, (req, res) => res.redirect('/admin'));
+
+const CHECKS = ['cookie_consent_enabled', 'adsense_enabled', 'player_autoplay', 'sitemap_enabled', 'compression_enabled', 'maintenance_mode'];
+const TEXTS = ['site_title', 'site_tagline', 'site_description', 'cookie_consent_text', 'adsense_publisher_id', 'player_default_volume', 'google_analytics_id', 'maintenance_message'];
+
+router.get('/settings', guard, async (req, res) => {
+  const settings = await catalog.settings();
+  for (const k of CHECKS) settings[k] = settings[k] === '1';
+  view(req, res, 'admin/settings', { title: 'Pengaturan', settings });
+});
+router.post('/settings', guard, async (req, res) => {
+  for (const k of CHECKS) await catalog.setSetting(k, req.body[k] ? '1' : '0');
+  for (const k of TEXTS) await catalog.setSetting(k, text(req.body[k]));
+  res.redirect('/admin/settings?success=updated');
+});
+// Halaman dibuat langsung dari database, jadi tidak ada cache data yang perlu dibuang
+router.post(['/clear-cache', '/generate-sitemap'], guard, (req, res) => res.json({ success: true }));
 
 module.exports = router;
